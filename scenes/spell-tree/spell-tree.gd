@@ -1,31 +1,44 @@
 extends Control
 class_name SpellTreeView
 
-@onready var container = %SpellPath
-@onready var field_label: Label = %FieldLabel
-
-const SUBJECT_NODE_SCENE = preload("res://scenes/spell-tree/subject-node.tscn")
-const SUBJECT_PANEL_SCENE = preload("res://scenes/spell-tree/subject-panel.tscn")
+const SUBJECT_NODE_SCENE := preload("res://scenes/spell-tree/subject-node.tscn")
 
 @export var course_data: CourseData
-@export_group("Lock Visuals")
-@export var locked_modulate: Color = Color(1, 1, 1, 0.4)
-@export var lock_suffix: String = " 🔒"
+@export var reduced_motion := false
+@export_range(0.0, 0.5, 0.01) var animation_duration := 0.18
 
-const H_SPACING = 1000
-const V_SPACING = 280
+@onready var container = %SpellPath
+@onready var map_viewport: SpellMapViewport = %MapViewport
+@onready var inspector: SubjectPanel = %SubjectPanel
+@onready var field_label: Label = %FieldLabel
+@onready var zoom_out_button: Button = %ZoomOut
+@onready var zoom_in_button: Button = %ZoomIn
+@onready var fit_button: Button = %FitButton
+@onready var reset_button: Button = %ResetButton
+@onready var exit_button: Button = %ExitButton
 
-# -------------------------
-# COST FORMULA
-# -------------------------
-const BASE_COST: int = 30
-const SPELL_COUNT_WEIGHT: float = 0.25
-const COMPREHENSION_MULTIPLIER: Dictionary = {
-	"Novice": 1.0,
-	"Intermediate": 1.5,
-	"Advanced": 2.25,
-	"Expert": 3.5
-}
+var selected_subject: subjectData
+var _layout: Dictionary = {}
+
+func _ready() -> void:
+	add_to_group("spell_tree_view")
+	inspector.reduced_motion = reduced_motion
+	inspector.animation_duration = animation_duration
+	map_viewport.reduced_motion = reduced_motion
+	map_viewport.zoom_duration = animation_duration
+	inspector.enrollment_completed.connect(_on_enrollment_completed)
+	Player_Global_Data.progression_changed.connect(_refresh_lock_states)
+	zoom_out_button.pressed.connect(func(): map_viewport.animate_zoom_at(map_viewport.size * 0.5, map_viewport.content.scale.x - map_viewport.zoom_step))
+	zoom_in_button.pressed.connect(func(): map_viewport.animate_zoom_at(map_viewport.size * 0.5, map_viewport.content.scale.x + map_viewport.zoom_step))
+	fit_button.pressed.connect(map_viewport.fit_to_tree)
+	reset_button.pressed.connect(map_viewport.reset_view)
+	exit_button.pressed.connect(_on_button_pressed)
+	if course_data != null:
+		field_label.text = course_data.course_name if not course_data.course_name.is_empty() else "Academic Knowledge Map"
+		build_spell_field()
+
+func _exit_tree() -> void:
+	if Player_Global_Data.progression_changed.is_connected(_refresh_lock_states): Player_Global_Data.progression_changed.disconnect(_refresh_lock_states)
 
 func get_subject_cost(data: subjectData) -> int:
 	return Player_Global_Data.get_subject_cost(data)
@@ -33,124 +46,99 @@ func get_subject_cost(data: subjectData) -> int:
 func can_afford_subject(data: subjectData) -> bool:
 	return Player_Global_Data.player_exp >= get_subject_cost(data)
 
-# -------------------------
-# READY
-# -------------------------
-func _ready() -> void:
-	add_to_group("spell_tree_view")
-	Player_Global_Data.progression_changed.connect(_refresh_lock_states)
-	if course_data:
-		field_label.text = course_data.course_name
-		build_spell_field()
-
-# -------------------------
-# BUILD
-# -------------------------
 func build_spell_field() -> void:
 	for child in container.get_children():
+		container.remove_child(child)
 		child.queue_free()
 	container.nodes_map.clear()
-
-	var subjects_dict = {}
-	for s in course_data.subjects:
-		subjects_dict[s.subject_id] = s
-
-	var layers = {}
-	for s in course_data.subjects:
-		var d = _get_depth(s, subjects_dict)
-		if not layers.has(d): layers[d] = []
-		layers[d].append(s)
-
-	for depth in layers.keys():
-		var layer_subjects = layers[depth]
-		for i in range(layer_subjects.size()):
-			var data = layer_subjects[i]
-			var node: SubjectNode = SUBJECT_NODE_SCENE.instantiate()
-			container.add_child(node)
-			node.setup(data, get_subject_cost(data))
-			node.locked_modulate = locked_modulate
-			node.lock_suffix = lock_suffix
-			var is_locked := _is_subject_locked(data)
-			node.set_locked(is_locked)
-			node.selected.connect(_on_subject_selected)
-			node.position = Vector2(50 + (depth * H_SPACING), 50 + (i * V_SPACING))
-			container.nodes_map[data.subject_id] = node
-
-	await get_tree().process_frame
-	_update_scroll_limits()
+	if course_data == null: return
+	_layout = SpellTreeLayout.arrange(course_data.subjects)
+	container.custom_minimum_size = _layout.size
+	container.size = _layout.size
+	for data in course_data.subjects:
+		if data == null or not _layout.positions.has(data.subject_id): continue
+		var node: SubjectNode = SUBJECT_NODE_SCENE.instantiate()
+		node.animation_duration = animation_duration
+		node.reduced_motion = reduced_motion
+		container.add_child(node)
+		node.position = _layout.positions[data.subject_id]
+		node.size = SpellTreeLayout.NODE_SIZE
+		node.setup(data, get_subject_cost(data))
+		node.selected.connect(_on_subject_selected)
+		container.nodes_map[data.subject_id] = node
+	_refresh_lock_states()
+	if selected_subject != null and container.nodes_map.has(selected_subject.subject_id):
+		_on_subject_selected(selected_subject)
+	elif not course_data.subjects.is_empty() and course_data.subjects[0] != null:
+		_on_subject_selected(course_data.subjects[0])
 	container.queue_redraw()
+	await get_tree().process_frame
+	if is_instance_valid(map_viewport): map_viewport.fit_to_tree()
 
-# -------------------------
-# LOCK STATE
-# -------------------------
-func _is_subject_locked(data: subjectData) -> bool:
-	if not AcademicValidator.validate_course(course_data).is_empty():
-		return true
-	for prereq_id in data.prerequisites:
-		if not _player_has_completed_subject(prereq_id):
-			return true
-	return false
-
-func _player_has_completed_subject(subject_id: String) -> bool:
-	return Player_Global_Data.has_completed_subject(subject_id)
+func _subject_state(data: subjectData) -> SubjectNode.State:
+	if Player_Global_Data.has_completed_subject(data.subject_id): return SubjectNode.State.COMPLETED
+	if course_data == null or not AcademicValidator.validate_course(course_data).is_empty(): return SubjectNode.State.LOCKED
+	for id in course_data.prerequisites:
+		if not Player_Global_Data.has_completed_subject(id): return SubjectNode.State.LOCKED
+	for id in data.prerequisites:
+		if not Player_Global_Data.has_completed_subject(id): return SubjectNode.State.LOCKED
+	for field_id in data.comprehension_requirements:
+		if Player_Global_Data.academic_comprehension.get(field_id, 0) < data.comprehension_requirements[field_id]: return SubjectNode.State.LOCKED
+	if not can_afford_subject(data): return SubjectNode.State.UNAFFORDABLE
+	return SubjectNode.State.AVAILABLE if Player_Global_Data.can_purchase_subject(data, course_data) else SubjectNode.State.LOCKED
 
 func _refresh_lock_states() -> void:
-	for node in container.get_children():
-		if node is SubjectNode:
-			node.set_locked(_is_subject_locked(node.subject_data))
+	if not is_instance_valid(container): return
+	for id in container.nodes_map:
+		var node: SubjectNode = container.nodes_map[id]
+		if is_instance_valid(node): node.set_state(_subject_state(node.subject_data), selected_subject != null and selected_subject.subject_id == id)
+	container.queue_redraw()
 
-# -------------------------
-# DEPTH
-# -------------------------
-func _get_depth(data: subjectData, dict: Dictionary, visiting: Array = []) -> int:
-	if data.subject_id in visiting:
-		push_warning("Circular subject prerequisite: " + data.subject_id)
-		return 0
-	visiting = visiting.duplicate()
-	visiting.append(data.subject_id)
-	if data.prerequisites.is_empty():
-		return 0
-	var max_d = 0
-	for pid in data.prerequisites:
-		if dict.has(pid):
-			max_d = max(max_d, _get_depth(dict[pid], dict, visiting) + 1)
-	return max_d
-
-# -------------------------
-# SCROLL
-# -------------------------
-func _update_scroll_limits() -> void:
-	var max_v = Vector2.ZERO
-	for node in container.get_children():
-		if node is Control:
-			max_v.x = max(max_v.x, node.position.x + node.size.x)
-			max_v.y = max(max_v.y, node.position.y + node.size.y)
-	container.custom_minimum_size = max_v + Vector2(100, 100)
-
-# -------------------------
-# SIGNALS
-# -------------------------
 func _on_subject_selected(subject: subjectData) -> void:
-	if _is_subject_locked(subject):
-		return
-	var cost := get_subject_cost(subject)
-	var panel = SUBJECT_PANEL_SCENE.instantiate()
-	panel.subject_data = subject
-	panel.course_data = course_data
-	panel.xp_cost = cost
-	panel.spells_learned.connect(_on_spells_learned)
-	add_child(panel)
-
-func _on_spells_learned(spells: Array[SpellData]) -> void:
-	Player_Global_Data.add_spells(spells)
+	if subject == null: return
+	if selected_subject == subject and inspector.subject_data == subject: return
+	selected_subject = subject
+	container.selected_id = subject.subject_id
 	_refresh_lock_states()
+	inspector.set_subject(subject, course_data)
+	container.queue_redraw()
+
+func _on_enrollment_completed(_subject: subjectData) -> void:
+	_refresh_lock_states()
+	inspector.refresh_ui()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not visible or event.is_echo() or container.nodes_map.is_empty(): return
+	var direction := Vector2.ZERO
+	if event.is_action_pressed("ui_left"): direction = Vector2.LEFT
+	elif event.is_action_pressed("ui_right"): direction = Vector2.RIGHT
+	elif event.is_action_pressed("ui_up"): direction = Vector2.UP
+	elif event.is_action_pressed("ui_down"): direction = Vector2.DOWN
+	if direction == Vector2.ZERO: return
+	var owner := get_viewport().gui_get_focus_owner()
+	if owner != null and not (owner is SubjectNode) and not container.is_ancestor_of(owner): return
+	var current: SubjectNode = owner if owner is SubjectNode else container.nodes_map.values()[0]
+	var best: SubjectNode
+	var best_score := INF
+	var origin := current.position + current.size * 0.5
+	for candidate in container.nodes_map.values():
+		if candidate == current: continue
+		var offset: Vector2 = candidate.position + candidate.size * 0.5 - origin
+		var forward := offset.dot(direction)
+		if forward <= 0: continue
+		var sideways := absf(offset.cross(direction))
+		var score := forward + sideways * 2.2
+		if score < best_score:
+			best_score = score
+			best = candidate
+	if best != null:
+		best.grab_focus()
+		_on_subject_selected(best.subject_data)
+		get_viewport().set_input_as_handled()
 
 func _on_button_pressed() -> void:
-	var prev := Player_Manager.previous_scene_path
-	if prev == "":
-		push_error("SpellTreeView: No previous scene stored in Player_Manager.")
+	var previous := Player_Manager.previous_scene_path
+	if previous.is_empty():
+		push_warning("Spell tree has no previous scene to return to")
 		return
-	if SceneManager:
-		SceneManager.change_scene(prev)
-	else:
-		push_error("SpellTreeView: SceneManager not found!")
+	SceneManager.change_scene(previous)

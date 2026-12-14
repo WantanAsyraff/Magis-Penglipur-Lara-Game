@@ -1,8 +1,11 @@
-[gd_scene load_steps=2 format=3 uid="uid://dh6nb06qe2j5y"]
+[gd_scene format=3 uid="uid://dh6nb06qe2j5y"]
 [ext_resource type="Script" path="res://scenes/ui/quest-ui/quest-ui.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/sketches-bg/yan-mission-messages.png" id="2_artwork"]
+
 [node name="QuestMessages" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
+artwork = ExtResource("2_artwork")

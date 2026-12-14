@@ -43,7 +43,7 @@ func host_game() -> void:
 	_is_host = true
 
 	var err := await _noray_bootstrap()
-	if err != OK:
+	if err != OK: 
 		connection_failed.emit(err)
 		return
 

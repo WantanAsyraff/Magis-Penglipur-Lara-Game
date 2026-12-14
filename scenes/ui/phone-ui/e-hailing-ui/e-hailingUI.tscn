@@ -8,51 +8,18 @@
 [ext_resource type="Resource" uid="uid://c16neiucavf22" path="res://data/worlds/hubs/chapters/prologue/yan-prologue-house-entrance.tres" id="6_h1r04"]
 [ext_resource type="Resource" uid="uid://d3mdsv68qw20h" path="res://data/worlds/hubs/chapters/prologue/yan-exam-tutorial.tres" id="7_rhtvq"]
 [ext_resource type="Resource" uid="uid://c3jfg0enm6al8" path="res://scenes/spell-testing/destruction-lab.tres" id="8_rhtvq"]
+[ext_resource type="Texture2D" path="res://assets/ui/sketches-bg/yan-navigation-ui.png" id="2_artwork"]
 
 [node name="E-HailingApp" type="Control" unique_id=1861485113]
 layout_mode = 3
-anchor_right = 0.23700002
-anchor_bottom = 0.546
-offset_right = -16.04004
-offset_bottom = 0.32000732
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_f1hos")
-
-[node name="UI" type="Panel" parent="." unique_id=174961443]
-visible = false
-self_modulate = Color(16.039173, 3.198309, 8.259297, 1)
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_f1hos")
+artwork = ExtResource("2_artwork")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1847841669]
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.989
-anchor_bottom = 1.0
-offset_right = -0.17102051
-
-[node name="UI" type="VBoxContainer" parent="PanelContainer" unique_id=718439176]
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/UI" unique_id=678796637]
-layout_mode = 2
-alignment = 1
-
-[node name="Back button" type="Button" parent="PanelContainer/UI/HBoxContainer" unique_id=247824658]
-custom_minimum_size = Vector2(230, 80)
-layout_mode = 2
-text = "BACK"
-
-[node name="E-HailingVBoxContainer" type="VBoxContainer" parent="PanelContainer/UI" unique_id=770960207]
-layout_mode = 2
-
-[node name="RoutePanel" parent="PanelContainer/UI/E-HailingVBoxContainer" unique_id=1707784299 instance=ExtResource("1_s4xdm")]
-layout_mode = 2
+[node name="RoutePanel" parent="." unique_id=1707784299 instance=ExtResource("1_s4xdm")]
+visible = false
 destinations = Array[ExtResource("3_xr7qs")]([ExtResource("5_h1r04"), ExtResource("5_xr7qs"), ExtResource("6_h1r04"), ExtResource("7_rhtvq"), ExtResource("8_rhtvq")])
-
-[connection signal="pressed" from="PanelContainer/UI/HBoxContainer/Back button" to="." method="_on_back_button_pressed"]

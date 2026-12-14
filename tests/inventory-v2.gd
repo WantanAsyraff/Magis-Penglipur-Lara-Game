@@ -11,6 +11,16 @@ func fixture(id: String, kind: ItemData.ItemType = ItemData.ItemType.MATERIAL) -
 	QuestManager.registry.items[item.item_id] = item; return item
 func settle() -> void:
 	for i in 4: await get_tree().process_frame
+func click(control: Control) -> void:
+	var point := control.get_global_rect().get_center()
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = point
+		event.global_position = point
+		get_viewport().push_input(event, true)
+
 func press(action: String) -> void:
 	var event := InputEventAction.new(); event.action = action; event.pressed = true; get_viewport().push_input(event,true)
 	event = event.duplicate(); event.pressed = false; get_viewport().push_input(event,true)
@@ -48,8 +58,25 @@ func _ready() -> void:
 	check(not Inventory_Manager.unequip_item(Inventory_Manager.SlotType.ROBE).ok and Inventory_Manager.snapshot() == before,"Full distinct-type capacity refuses unequip without item loss")
 	Inventory_Manager.max_slots = cap
 	var at := player.position; var scene := get_tree().current_scene
+	check(InventoryOverlay.open(), "Inventory can open before an early cancel")
+	press("ui_cancel")
+	check(not get_tree().paused and InventoryOverlay.ui == null, "Escape cancels mid-opening and releases the modal")
+	await settle()
 	check(InventoryOverlay.open(),"Inventory opens over the existing world")
-	await settle(); var ui: InventoryUI = InventoryOverlay.ui
+	var ui: InventoryUI = InventoryOverlay.ui
+	check(not ui.panel.visible and ui.list.modulate.a == 0.0 and ui.selected_id.is_empty(), "Opening starts with the cape closed and the panel hidden")
+	while ui.cape.frame < 4:
+		await ui.cape.frame_changed
+	var icon: ItemListRow = ui.rows[ui.visible_ids[0]]
+	check(icon.icon != null and icon.text.is_empty() and ui.list.modulate.a > 0 and ui.list.modulate.a < 1, "Only item icons fade in as the cape opens")
+	click(icon)
+	press("inventory_next_tab")
+	press("inventory_favorite")
+	check(ui.displayed == null and not ui.panel.visible and ui.tabs.current_tab == 0 and icon.disabled and icon.focus_mode == Control.FOCUS_NONE and icon._get_drag_data(Vector2.ZERO) == null, "Opening blocks clicks, focus, dragging and inventory shortcuts")
+	await ui.cape.animation_finished
+	check(ui.panel.visible and not icon.disabled and not ui.cape.is_playing() and ui.cape.frame == 9, "Finishing the last frame reveals controls and enables selection")
+	click(ui.rows[fish.item_id])
+	check(ui.displayed == fish, "Unlocked cape icon selects the matching item")
 	check(get_tree().paused and ui.can_process(),"Gameplay pauses while the inventory continues processing")
 	check(get_tree().current_scene == scene and player.position == at,"Opening preserves world identity and player position")
 	check(ui.rows.size() == Inventory_Manager.inventory.size(),"Compact rows render actual inventory entries")
@@ -81,7 +108,9 @@ func _ready() -> void:
 	ui.tabs.current_tab = 0; ui.select_item(robe.item_id); ui._equip(); await settle()
 	check(ui.slot_dialog.visible and get_viewport().gui_get_focus_owner() is Button,"Controller-equivalent equip opens a focused slot chooser")
 	ui.slot_dialog.hide(); ui._restore_focus()
-	InventoryOverlay.close(); await settle()
+	click(ui.back_button)
+	check(not ui.visible and InventoryOverlay.ui == null, "Authored Back button hides the inventory immediately")
+	await settle()
 	check(not get_tree().paused and get_tree().current_scene == scene and player.position == at,"Closing restores exactly the world that was paused")
 	get_tree().paused = true; check(not InventoryOverlay.open(),"Inventory cannot steal an existing pause"); get_tree().paused = false
 	var key_item := fixture("key",ItemData.ItemType.KEY_ITEM); Inventory_Manager.add_item(key_item)
@@ -129,7 +158,8 @@ func _ready() -> void:
 	crafting.free()
 	Player_Global_Data.p_curr_health = 350
 	check(InventoryOverlay.open(),"Inventory reopens after world transactions")
-	await settle(); var focused_ui: InventoryUI = InventoryOverlay.ui; focused_ui.select_item(fish.item_id); focused_ui.use_button.grab_focus()
+	await InventoryOverlay.ui.cape.animation_finished
+	var focused_ui: InventoryUI = InventoryOverlay.ui; focused_ui.select_item(fish.item_id); focused_ui.use_button.grab_focus()
 	for i in 5:
 		if not Inventory_Manager.has_item(fish.item_id): break
 		focused_ui._use(); await settle()
@@ -137,7 +167,8 @@ func _ready() -> void:
 	InventoryOverlay.close(); await settle()
 	var a := fixture("empty_icon"); var fallback := InventoryPresentation.icon(a,40); check(fallback is Label,"Missing icons use a readable fallback"); fallback.free()
 	Inventory_Manager.reset(); check(Inventory_Manager.favorites.is_empty(),"Profile reset clears favorites")
-	check(InventoryOverlay.open(),"Empty inventory opens normally"); await settle()
+	check(InventoryOverlay.open(),"Empty inventory opens normally")
+	await InventoryOverlay.ui.cape.animation_finished
 	check(InventoryOverlay.ui.empty.visible and is_instance_valid(get_viewport().gui_get_focus_owner()),"Empty inventory retains useful controller focus")
 	InventoryOverlay.close(); await settle()
 	print("INVENTORY_V2: %d checks, %d failures" % [checks,failures]); get_tree().quit(1 if failures else 0)

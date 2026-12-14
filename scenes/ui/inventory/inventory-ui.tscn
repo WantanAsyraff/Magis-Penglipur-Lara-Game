@@ -1,7 +1,57 @@
 [gd_scene format=3 uid="uid://c3mxwwdb1je2e"]
-[ext_resource type="Script" path="res://scenes/ui/inventory/inventory-ui.gd" id="script"]
-[ext_resource type="Theme" path="res://assets/styles/inventory-theme.tres" id="theme"]
-[node name="InventoryUI" type="Control"]
+
+[ext_resource type="Texture2D" uid="uid://b7yboi17o802h" path="res://assets/ui/sketches-bg/frame0000.png" id="3_hpv5k"]
+[ext_resource type="Texture2D" uid="uid://badtof5k2lrja" path="res://assets/ui/sketches-bg/frame0001.png" id="4_tl558"]
+[ext_resource type="Texture2D" uid="uid://bj37kglnt6u08" path="res://assets/ui/sketches-bg/frame0002.png" id="5_i04fd"]
+[ext_resource type="Texture2D" uid="uid://dkc6pnapldypx" path="res://assets/ui/sketches-bg/frame0003.png" id="6_2cmwd"]
+[ext_resource type="Texture2D" uid="uid://c28cqs5pwhvvp" path="res://assets/ui/sketches-bg/frame0004.png" id="7_oa3o6"]
+[ext_resource type="Texture2D" uid="uid://6ign0utoaaoj" path="res://assets/ui/sketches-bg/frame0005.png" id="8_cnls3"]
+[ext_resource type="Texture2D" uid="uid://bq0k1tk3ereuw" path="res://assets/ui/sketches-bg/frame0006.png" id="9_i4kjq"]
+[ext_resource type="Texture2D" uid="uid://drpx2t4auo4wh" path="res://assets/ui/sketches-bg/frame0007.png" id="10_27gfu"]
+[ext_resource type="Texture2D" uid="uid://c6q765c3fo0w8" path="res://assets/ui/sketches-bg/frame0008.png" id="11_ouih3"]
+[ext_resource type="Texture2D" uid="uid://4ngs7rt0d07d" path="res://assets/ui/sketches-bg/frame0009.png" id="12_c6nb5"]
+[ext_resource type="Script" uid="uid://bt33nue622du1" path="res://scenes/ui/inventory/inventory-ui.gd" id="script"]
+[ext_resource type="Theme" uid="uid://j02s8mg343pk" path="res://assets/styles/inventory-theme.tres" id="theme"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_qxxg7"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_hpv5k")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_tl558")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_i04fd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_2cmwd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_oa3o6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_cnls3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_i4kjq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_27gfu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_ouih3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_c6nb5")
+}],
+"loop": 0,
+"name": &"open",
+"speed": 12.0
+}]
+
+[node name="InventoryUI" type="Control" unique_id=1731486663]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -9,6 +59,170 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 theme = ExtResource("theme")
 script = ExtResource("script")
+
+[node name="Paper" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Layout" type="Control" parent="."]
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="YanInventory" type="AnimatedSprite2D" parent="Layout" unique_id=170271903]
+position = Vector2(963, 537)
+sprite_frames = SubResource("SpriteFrames_qxxg7")
+animation = &"open"
+
+[node name="Spell container" type="Control" parent="Layout" unique_id=1445421638]
+anchors_preset = 0
+offset_left = 580.0
+offset_top = 564.0
+offset_right = 1038.0
+offset_bottom = 1077.0
+mouse_filter = 2
+
+[node name="ItemScroll" type="ScrollContainer" parent="Layout/Spell container"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="ItemGrid" type="GridContainer" parent="Layout/Spell container/ItemScroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+columns = 4
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+
+[node name="Empty" type="Label" parent="Layout/Spell container"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Equipment" type="VBoxContainer" parent="Layout/Spell container"]
+unique_name_in_owner = true
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="Panel" parent="Layout" unique_id=1661147529]
+visible = false
+layout_mode = 0
+offset_left = 1183.0
+offset_top = 28.0
+offset_right = 1895.0
+offset_bottom = 1055.0
+
+[node name="ItemPreview" type="TextureRect" parent="Layout/Panel" unique_id=714361169]
+layout_mode = 0
+offset_left = 43.0
+offset_top = 86.0
+offset_right = 548.0
+offset_bottom = 268.0
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="Layout/Panel" unique_id=1418554267]
+layout_mode = 0
+offset_left = 569.0
+offset_top = 41.0
+offset_right = 705.0
+offset_bottom = 162.0
+text = "BACK"
+
+[node name="EquipButton" type="Button" parent="Layout/Panel" unique_id=355362133]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 413.0
+offset_right = 227.0
+offset_bottom = 514.0
+text = "EQUIP"
+
+[node name="UseButton" type="Button" parent="Layout/Panel" unique_id=877659087]
+layout_mode = 0
+offset_left = 243.0
+offset_top = 413.0
+offset_right = 448.0
+offset_bottom = 514.0
+text = "USE"
+
+[node name="DiscardButton" type="Button" parent="Layout/Panel" unique_id=2024855725]
+layout_mode = 0
+offset_left = 463.0
+offset_top = 413.0
+offset_right = 684.0
+offset_bottom = 514.0
+text = "DISCARD"
+
+[node name="Category" type="OptionButton" parent="Layout/Panel" unique_id=1839106622]
+layout_mode = 0
+offset_left = 532.0
+offset_top = 293.0
+offset_right = 684.0
+offset_bottom = 394.0
+accessibility_name = "Filter items by category"
+fit_to_longest_item = false
+tooltip_text = "Filter items by category"
+
+[node name="ItemDesc" type="PanelContainer" parent="Layout/Panel" unique_id=901014043]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 536.0
+offset_right = 684.0
+offset_bottom = 1010.0
+
+[node name="DetailScroll" type="ScrollContainer" parent="Layout/Panel/ItemDesc"]
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Details" type="VBoxContainer" parent="Layout/Panel/ItemDesc/DetailScroll"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Tabs" type="TabBar" parent="Layout/Panel"]
+offset_left = 22.0
+offset_top = 22.0
+offset_right = 547.0
+offset_bottom = 72.0
+
+[node name="Capacity" type="Label" parent="Layout/Panel"]
+offset_left = 22.0
+offset_top = 267.0
+offset_right = 512.0
+offset_bottom = 300.0
+
+[node name="Search" type="LineEdit" parent="Layout/Panel"]
+offset_left = 22.0
+offset_top = 310.0
+offset_right = 292.0
+offset_bottom = 387.0
+placeholder_text = "Search items…"
+clear_button_enabled = true
+
+[node name="Sort" type="OptionButton" parent="Layout/Panel"]
+offset_left = 305.0
+offset_top = 310.0
+offset_right = 515.0
+offset_bottom = 387.0
+accessibility_name = "Sort items"
+
+[node name="Feedback" type="Label" parent="Layout/Panel"]
+offset_left = 560.0
+offset_top = 172.0
+offset_right = 702.0
+offset_bottom = 286.0
+autowrap_mode = 3
+text_overrun_behavior = 3

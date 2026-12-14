@@ -1,8 +1,32 @@
-[gd_scene load_steps=3 format=3 uid="uid://bdfe858hcdq4k"]
-[ext_resource type="Script" path="res://scenes/ui/spell-equipment/spell-archives-menu.gd" id="1"]
-[ext_resource type="Script" path="res://scenes/ui/spell-equipment/spell-category-filter.gd" id="2_filter"]
+[gd_scene format=3 uid="uid://bdfe858hcdq4k"]
 
-[node name="SpellArchivesMenu" type="Control"]
+[ext_resource type="Script" uid="uid://djmhaik4lik3s" path="res://scenes/ui/spell-equipment/spell-archives-menu.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c1d5o100xjdie" path="res://assets/ui/sketches-bg/Yan-Spellku-info-bg.png" id="3_o4i4s"]
+[ext_resource type="Texture2D" uid="uid://bi13pu0ylceu0" path="res://assets/ui/sketches-bg/Yan-Spellku-info-prof-Emanual.png" id="4_hklik"]
+[ext_resource type="LabelSettings" uid="uid://dk40du64xk8k7" path="res://assets/custom-labels/ui-stats-label.tres" id="4_xls6h"]
+[ext_resource type="Script" uid="uid://bmkfoo73xvrx0" path="res://scenes/ui/spell-equipment/spell-category-filter.gd" id="5_filter"]
+
+[sub_resource type="AtlasTexture" id="ProfessorPortrait"]
+atlas = ExtResource("4_hklik")
+region = Rect2(1124, 287, 796, 793)
+
+[sub_resource type="StyleBoxFlat" id="SpeechBox"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 0.99, 0.96, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.34, 0.45, 0.59, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="SpellArchivesMenu" type="Control" unique_id=224983566]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,156 +35,204 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0.035, 0.045, 0.07, 1)
+[node name="Layout" type="Control" parent="." unique_id=201325582]
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="Margin" type="MarginContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+[node name="YanSpellkuInfoBg" type="Sprite2D" parent="Layout" unique_id=1532488723]
+position = Vector2(960, 535)
+texture = ExtResource("3_o4i4s")
 
-[node name="Layout" type="VBoxContainer" parent="Margin"]
-layout_mode = 2
-theme_override_constants/separation = 16
+[node name="YanSpellkuInfoProfEmanual" type="TextureButton" parent="Layout" unique_id=1801756804]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1124.0
+offset_top = 282.0
+offset_right = 1920.0
+offset_bottom = 1075.0
+tooltip_text = "Ask Professor Emanual about this spell"
+mouse_default_cursor_shape = 2
+accessibility_name = "Ask Professor Emanual about this spell"
+texture_normal = SubResource("ProfessorPortrait")
 
-[node name="Header" type="HBoxContainer" parent="Margin/Layout"]
-layout_mode = 2
-theme_override_constants/separation = 20
+[node name="BackButton" type="Button" parent="Layout" unique_id=1347955235]
+layout_mode = 0
+offset_left = 1656.0
+offset_top = 35.0
+offset_right = 1871.0
+offset_bottom = 215.0
+tooltip_text = "Back"
+accessibility_name = "Back"
+flat = true
 
-[node name="BackButton" type="Button" parent="Margin/Layout/Header"]
-layout_mode = 2
-text = "Back"
+[node name="HeaderPaper" type="ColorRect" parent="Layout" unique_id=751506588]
+layout_mode = 0
+offset_right = 1040.0
+offset_bottom = 94.0
+mouse_filter = 2
 
-[node name="Title" type="Label" parent="Margin/Layout/Header"]
+[node name="Title" type="Label" parent="Layout/HeaderPaper" unique_id=885895775]
+layout_mode = 0
+offset_left = 26.0
+offset_right = 424.0
+offset_bottom = 94.0
+text = "Spell archive"
+label_settings = ExtResource("4_xls6h")
+
+[node name="CategoryFilter" type="OptionButton" parent="Layout" unique_id=525273560]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 449.0
+offset_top = 12.0
+offset_right = 858.0
+offset_bottom = 83.0
+theme_override_font_sizes/font_size = 24
+script = ExtResource("5_filter")
+
+[node name="ListScroll" type="ScrollContainer" parent="Layout" unique_id=3614578]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 112.0
+offset_right = 244.0
+offset_bottom = 978.0
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="LearnedSpells" type="VBoxContainer" parent="Layout/ListScroll" unique_id=297890736]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-text = "My Spells"
-autowrap_mode = 3
-
-[node name="FilterRow" type="HBoxContainer" parent="Margin/Layout"]
-layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="FilterLabel" type="Label" parent="Margin/Layout/FilterRow"]
-layout_mode = 2
-text = "Spell type"
+[node name="SpellHeader" type="HBoxContainer" parent="Layout" unique_id=935887108]
+layout_mode = 0
+offset_left = 278.0
+offset_top = 151.0
+offset_right = 1149.0
+offset_bottom = 242.0
+theme_override_constants/separation = 18
 
-[node name="CategoryFilter" type="OptionButton" parent="Margin/Layout/FilterRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 40)
-layout_mode = 2
-script = ExtResource("2_filter")
-
-[node name="Columns" type="HBoxContainer" parent="Margin/Layout"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 20
-
-[node name="ListScroll" type="ScrollContainer" parent="Margin/Layout/Columns"]
-custom_minimum_size = Vector2(260, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.0
-horizontal_scroll_mode = 0
-
-[node name="LearnedSpells" type="VBoxContainer" parent="Margin/Layout/Columns/ListScroll"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 10
-
-[node name="DetailScroll" type="ScrollContainer" parent="Margin/Layout/Columns"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 3.0
-horizontal_scroll_mode = 0
-
-[node name="Details" type="VBoxContainer" parent="Margin/Layout/Columns/DetailScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 16
-
-[node name="SpellHeader" type="HBoxContainer" parent="Margin/Layout/Columns/DetailScroll/Details"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="TextureRect" type="TextureRect" parent="Margin/Layout/Columns/DetailScroll/Details/SpellHeader"]
+[node name="TextureRect" type="TextureRect" parent="Layout/SpellHeader" unique_id=754213158]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SpellNameLabel" type="Label" parent="Margin/Layout/Columns/DetailScroll/Details/SpellHeader"]
+[node name="SpellNameLabel" type="Label" parent="Layout/SpellHeader" unique_id=1961695740]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 26
-text = ""
+label_settings = ExtResource("4_xls6h")
 autowrap_mode = 3
 
-[node name="SpellFlavourLabel" type="Label" parent="Margin/Layout/Columns/DetailScroll/Details"]
+[node name="DescriptionBoxContainer" type="BoxContainer" parent="Layout" unique_id=1659425191]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 278.0
+offset_top = 271.0
+offset_right = 846.0
+offset_bottom = 845.0
+
+[node name="DescriptionScroll" type="ScrollContainer" parent="Layout/DescriptionBoxContainer" unique_id=962699774]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
-text = ""
-autowrap_mode = 3
+focus_mode = 2
+accessibility_name = "Spell description"
+horizontal_scroll_mode = 0
 
-[node name="CastingTitle" type="Label" parent="Margin/Layout/Columns/DetailScroll/Details"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Layout/DescriptionBoxContainer/DescriptionScroll" unique_id=704009831]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 20
+
+[node name="SpellFlavourLabel" type="Label" parent="Layout/DescriptionBoxContainer/DescriptionScroll/VBoxContainer" unique_id=1191873204]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = ExtResource("4_xls6h")
+autowrap_mode = 3
+
+[node name="SpellMoveLabel" type="Label" parent="Layout/DescriptionBoxContainer/DescriptionScroll/VBoxContainer" unique_id=466891670]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.16, 0.22, 1)
+theme_override_font_sizes/font_size = 23
+autowrap_mode = 3
+
+[node name="StatsBoxContainer" type="BoxContainer" parent="Layout" unique_id=1643681172]
+layout_mode = 0
+offset_left = 904.0
+offset_top = 271.0
+offset_right = 1149.0
+offset_bottom = 845.0
+
+[node name="StatsScroll" type="ScrollContainer" parent="Layout/StatsBoxContainer" unique_id=550635994]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+accessibility_name = "Spell stats"
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Layout/StatsBoxContainer/StatsScroll" unique_id=770693214]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CastersNotesLabel" type="Label" parent="Layout/StatsBoxContainer/StatsScroll/VBoxContainer" unique_id=757771267]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.16, 0.22, 1)
 theme_override_font_sizes/font_size = 22
-text = "CASTING"
 autowrap_mode = 3
 
-[node name="SpellMoveLabel" type="Label" parent="Margin/Layout/Columns/DetailScroll/Details"]
+[node name="EmanualTextDialogue" type="PanelContainer" parent="Layout" unique_id=2004482472]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 1198.0
+offset_top = 747.0
+offset_right = 1893.0
+offset_bottom = 1060.0
+theme_override_styles/panel = SubResource("SpeechBox")
+
+[node name="Speech" type="VBoxContainer" parent="Layout/EmanualTextDialogue" unique_id=162790609]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Layout/EmanualTextDialogue/Speech" unique_id=497558052]
+layout_mode = 2
+
+[node name="Speaker" type="Label" parent="Layout/EmanualTextDialogue/Speech/Header" unique_id=1153938350]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Professor Emanual"
+label_settings = ExtResource("4_xls6h")
+
+[node name="Dismiss" type="Button" parent="Layout/EmanualTextDialogue/Speech/Header" unique_id=275932553]
+layout_mode = 2
+text = "Close"
+
+[node name="TheoryScroll" type="ScrollContainer" parent="Layout/EmanualTextDialogue/Speech" unique_id=276366333]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+accessibility_name = "Spell theory"
+horizontal_scroll_mode = 0
+
+[node name="SpellTheoryLabel" type="Label" parent="Layout/EmanualTextDialogue/Speech/TheoryScroll" unique_id=350731312]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
-text = ""
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(0.12, 0.16, 0.22, 1)
+theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
-[node name="StatsTitle" type="Label" parent="Margin/Layout/Columns/DetailScroll/Details"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
-text = "EFFECTS & STATS"
-autowrap_mode = 3
-
-[node name="CastersNotesLabel" type="Label" parent="Margin/Layout/Columns/DetailScroll/Details"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
-text = ""
-autowrap_mode = 3
-
-[node name="TheoryTitle" type="Label" parent="Margin/Layout/Columns/DetailScroll/Details"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 22
-text = "THEORY"
-autowrap_mode = 3
-
-[node name="SpellTheoryLabel" type="Label" parent="Margin/Layout/Columns/DetailScroll/Details"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
-text = ""
-autowrap_mode = 3
-
-[connection signal="pressed" from="Margin/Layout/Header/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="Layout/YanSpellkuInfoProfEmanual" to="." method="_on_professor_pressed"]
+[connection signal="pressed" from="Layout/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="Layout/EmanualTextDialogue/Speech/Header/Dismiss" to="." method="_dismiss_theory"]

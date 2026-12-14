@@ -8,9 +8,11 @@ extends Control
 @export var edge_margin: float = 24.0
 @export_range(32,160) var preview_height: float = 80.0
 var current_app_node: Control = null
+var _app_canvas: CanvasLayer
 var _available := false
 var _slide: Tween
 var launcher: Button
+var _previous_mouse_mode := Input.MOUSE_MODE_VISIBLE
 
 func _ready() -> void:
 	add_to_group("phone_ui")
@@ -80,9 +82,22 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _set_open(value: bool, animate: bool = true) -> void:
 	if value and not _can_open(): return
+	if value != phone_selected:
+		if value:
+			_previous_mouse_mode = Input.mouse_mode
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		else:
+			Input.mouse_mode = _previous_mouse_mode
 	phone_selected = value
 	if is_instance_valid(launcher): launcher.visible = _can_open() and not value
-	if current_app_node: current_app_node.process_mode = Node.PROCESS_MODE_INHERIT if value else Node.PROCESS_MODE_DISABLED
+	if current_app_node:
+		current_app_node.process_mode = Node.PROCESS_MODE_INHERIT if value else Node.PROCESS_MODE_DISABLED
+		if _app_canvas:
+			_app_canvas.visible = value
+	if value and current_app_node == null and app_list.get_child_count() > 0:
+		app_list.get_child(0).grab_focus()
+	elif value and _app_canvas:
+		current_app_node.focus_entry()
 	var focus := get_viewport().gui_get_focus_owner()
 	if not value and is_instance_valid(focus) and is_ancestor_of(focus): focus.release_focus()
 	if _slide: _slide.kill()
@@ -106,7 +121,13 @@ func _on_app_opened(app_resource: PackedScene) -> void:
 		if not page.present(app_resource): _set_open(true)
 		return
 	current_app_node = app_resource.instantiate()
-	screen.add_child(current_app_node)
+	if current_app_node is QuestUI or current_app_node is NavigationApp:
+		_app_canvas = CanvasLayer.new()
+		_app_canvas.layer = 20
+		add_child(_app_canvas)
+		_app_canvas.add_child(current_app_node)
+	else:
+		screen.add_child(current_app_node)
 	current_app_node.visible = true
 	current_app_node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if current_app_node.has_signal("back_pressed"): current_app_node.back_pressed.connect(_close_current_app)
@@ -114,9 +135,18 @@ func _on_app_opened(app_resource: PackedScene) -> void:
 
 func _close_current_app() -> void:
 	if current_app_node:
-		current_app_node.queue_free()
+		if _app_canvas:
+			_app_canvas.hide()
+			_app_canvas.queue_free()
+			_app_canvas = null
+		else:
+			current_app_node.queue_free()
 		current_app_node = null
 		app_list.visible = true
 		if phone_selected and app_list.get_child_count() > 0:
 			var first_icon = app_list.get_child(0)
 			if first_icon is Control: first_icon.grab_focus()
+
+func _exit_tree() -> void:
+	if phone_selected:
+		Input.mouse_mode = _previous_mouse_mode

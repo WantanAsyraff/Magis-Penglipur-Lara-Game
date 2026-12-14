@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://du1k8tmf804l3"]
 [ext_resource type="Script" path="res://scenes/ui/music-ui/music-selection-ui.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/sketches-bg/yan-music-ui.png" id="2_artwork"]
+
 [node name="MusicUI" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -8,3 +10,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+artwork = ExtResource("2_artwork")

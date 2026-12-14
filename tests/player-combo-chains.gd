@@ -34,6 +34,7 @@ func _ready() -> void:
 	player.set_physics_process(false)
 	player.casting.set_physics_process(false)
 	player.hitbox.set_physics_process(false)
+	await _check_cast_animation(player)
 	player.casting.cast_completed.connect(func(context): casts.append(context.spell.spell_id))
 	check(player.incantation_strategy == IncantationResolver.Strategy.CHAINED, "Production player defaults to chained auto-casting")
 	player._enter_casting_stance()
@@ -113,3 +114,56 @@ func _ready() -> void:
 	await get_tree().process_frame
 	print("PLAYER_COMBO_CHAINS: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
+
+
+func _check_cast_animation(player: Player) -> void:
+	var sprite: AnimatedSprite2D = player.get_node("PlayerSprite")
+	var completed: Array[StringName] = []
+	var on_loop := func():
+		if sprite.animation.begins_with("casting_") and sprite.frame == 0:
+			completed.append(sprite.animation)
+	sprite.animation_looped.connect(on_loop)
+	var gestures: Array[SpellData] = [spell("gestures", ["left", "left", "right", "up", "down", "up", "left", "right"])]
+	player.incantations.rebuild(gestures)
+	player._enter_casting_stance()
+	var expected: Array[StringName] = []
+	for direction: String in ["left", "right", "up", "down", "up"]:
+		var clip := StringName("casting_" + direction)
+		if direction == "left":
+			# Two identical taps arrive before the first render frame.
+			_tap_direction(player, "left")
+			expected.append(clip)
+		_tap_direction(player, direction)
+		expected.append(clip)
+		var leaving_stance := expected.size() == 6
+		if leaving_stance:
+			await get_tree().process_frame
+			await get_tree().process_frame
+			_tap_direction(player, "left")
+			expected.append(&"casting_left")
+			player._exit_casting_stance()
+		Input.action_press("move_right" if direction == "left" else "move_left")
+		var deadline := get_tree().create_timer(2.5)
+		while completed.size() < expected.size() and deadline.time_left > 0:
+			await get_tree().process_frame
+		Input.action_release("move_right" if direction == "left" else "move_left")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		check(completed == expected, "Quick %s tap completes a full ping-pong cycle in input order" % direction)
+		check(is_equal_approx(sprite.sprite_frames.get_animation_speed(clip), 7.25), "%s casts play at 7.25 FPS" % direction)
+		if leaving_stance:
+			check(sprite.animation == &"falling", "Leaving stance mid-cast resumes the airborne pose after the return frame")
+		elif direction in ["left", "right"]:
+			check(sprite.animation == &"idle" and sprite.flip_h == (direction == "left"), "Idle faces the last %s cast despite opposite movement input" % direction)
+		else:
+			check(sprite.animation == StringName("idle_" + direction), "Idle retains the %s cast direction" % direction)
+	sprite.animation_looped.disconnect(on_loop)
+	player._sync_spells_from_global()
+
+func _tap_direction(player: Player, direction: String) -> void:
+	var event := InputEventAction.new()
+	event.action = "incantation_" + direction
+	event.pressed = true
+	player._unhandled_input(event)
+	event.pressed = false
+	player._unhandled_input(event)

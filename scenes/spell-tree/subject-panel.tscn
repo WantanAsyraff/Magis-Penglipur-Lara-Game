@@ -1,167 +1,158 @@
-[gd_scene format=3 uid="uid://bix1nk2keebsx"]
+[gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" uid="uid://cpbp6jcqiumr8" path="res://scenes/spell-tree/subject-panel.gd" id="1_cfyhi"]
-[ext_resource type="Texture2D" uid="uid://3nx632b178qm" path="res://assets/ui/phone/quest-icon.png" id="2_kqsy7"]
-[ext_resource type="LabelSettings" uid="uid://dk40du64xk8k7" path="res://assets/custom-labels/ui-stats-label.tres" id="3_3gc4p"]
-[ext_resource type="Theme" uid="uid://cv8bqu76ln7kj" path="res://assets/styles/generic-theme.tres" id="3_kqsy7"]
+[ext_resource type="Script" path="res://scenes/spell-tree/subject-panel.gd" id="1"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_kqsy7"]
-font_size = 18
+[node name="SubjectPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(350, 0)
+size_flags_horizontal = 0
+size_flags_vertical = 3
+script = ExtResource("1")
 
-[node name="SubjectPanel" type="Control" unique_id=1781568512]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 191.0
-offset_top = 65.0
-offset_right = 1763.0
-offset_bottom = 996.0
-theme = ExtResource("3_kqsy7")
-script = ExtResource("1_cfyhi")
-metadata/_edit_group_ = true
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="Panel" type="Panel" parent="." unique_id=1314844687]
-custom_minimum_size = Vector2(500, 300)
-layout_mode = 0
-offset_right = 1572.0
-offset_bottom = 930.0
+[node name="Header" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=1942027216]
+[node name="SubjectIcon" type="TextureRect" parent="Column/Header"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="SubjectContainer" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=936356489]
+[node name="IconFallback" type="Label" parent="Column/Header"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
-
-[node name="TitleContainer" type="HBoxContainer" parent="Panel/MarginContainer/SubjectContainer" unique_id=2083615064]
-unique_name_in_owner = true
-layout_mode = 2
-alignment = 1
-
-[node name="TextureRect" type="TextureRect" parent="Panel/MarginContainer/SubjectContainer/TitleContainer" unique_id=622515026]
-unique_name_in_owner = true
-layout_mode = 2
-texture = ExtResource("2_kqsy7")
-
-[node name="MPLSubjectLabel" type="Label" parent="Panel/MarginContainer/SubjectContainer/TitleContainer" unique_id=1747799397]
-unique_name_in_owner = true
-layout_mode = 2
-text = "MINISTRY OF HIGHER MAGISTERY EDUCATION BINTANG UTAMA ACADEMY SUBJECT ENROLLMENT"
-label_settings = ExtResource("3_3gc4p")
-
-[node name="SubjectDescContainer" type="HBoxContainer" parent="Panel/MarginContainer/SubjectContainer" unique_id=1451859412]
-layout_mode = 2
-theme = ExtResource("3_kqsy7")
-alignment = 1
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer" unique_id=485729361]
-layout_mode = 2
-
-[node name="FieldInfoContainer" type="ScrollContainer" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer/VBoxContainer" unique_id=274266195]
-custom_minimum_size = Vector2(800, 500)
-layout_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer/VBoxContainer/FieldInfoContainer" unique_id=995205587]
-layout_mode = 2
-
-[node name="FieldOfStudyLabel" type="Label" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer/VBoxContainer/FieldInfoContainer/VBoxContainer" unique_id=133333308]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(800, 0)
-layout_mode = 2
-text = "FIELD OF STUDY"
-label_settings = ExtResource("3_3gc4p")
-autowrap_mode = 3
-
-[node name="TheorecticalFoundationLabel" type="Label" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer/VBoxContainer/FieldInfoContainer/VBoxContainer" unique_id=975091940]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(800, 0)
-layout_mode = 2
-text = "THEORECTICAL FOUNDATION"
-autowrap_mode = 3
-
-[node name="CourseDescriptionLabel" type="Label" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer/VBoxContainer/FieldInfoContainer/VBoxContainer" unique_id=268418327]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 200)
-layout_mode = 2
-text = "COURSE DESCRIPTION
-COURSE DESCRIPTION
-COURSE DESCRIPTION
-COURSE DESCRIPTION
-"
-label_settings = SubResource("LabelSettings_kqsy7")
-autowrap_mode = 3
-
-[node name="CasterNoteTitleLabel" type="Label" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer/VBoxContainer/FieldInfoContainer/VBoxContainer" unique_id=675504046]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(800, 0)
-layout_mode = 2
-text = "CASTER'S NOTES"
-autowrap_mode = 3
-
-[node name="CasterNoteLabel" type="Label" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer/VBoxContainer/FieldInfoContainer/VBoxContainer" unique_id=2007707002]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 200)
-layout_mode = 2
-text = "CASTER'S NOTES ABOUT WHAT THIS SUBJECT WILL TEACH EM"
-label_settings = SubResource("LabelSettings_kqsy7")
-autowrap_mode = 3
-
-[node name="SpellList" type="VBoxContainer" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer" unique_id=1754087220]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="SpellListLabel" type="Label" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer/SpellList" unique_id=1393946445]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 0)
-layout_mode = 2
-text = "SPELLS YOU WILL LEARN"
-autowrap_mode = 3
-
-[node name="SpellLabel" type="Label" parent="Panel/MarginContainer/SubjectContainer/SubjectDescContainer/SpellList" unique_id=1978812077]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 200)
-layout_mode = 2
-text = "- SPELL LIST"
-autowrap_mode = 3
-
-[node name="SpellCostLabel" type="Label" parent="Panel/MarginContainer/SubjectContainer" unique_id=2138784684]
-unique_name_in_owner = true
-layout_mode = 2
-text = "SPELL COST"
+text = "✦"
 horizontal_alignment = 1
-autowrap_mode = 3
+vertical_alignment = 1
 
-[node name="ButtonContainer" type="HBoxContainer" parent="Panel/MarginContainer/SubjectContainer" unique_id=362796371]
+[node name="HeaderText" type="VBoxContainer" parent="Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SubjectName" type="Label" parent="Column/Header/HeaderText"]
 unique_name_in_owner = true
 layout_mode = 2
-alignment = 1
+text = "Select a subject"
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 20
 
-[node name="CancelButton" type="Button" parent="Panel/MarginContainer/SubjectContainer/ButtonContainer" unique_id=223767422]
+[node name="SubjectId" type="Label" parent="Column/Header/HeaderText"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 140)
 layout_mode = 2
-theme = ExtResource("3_kqsy7")
-text = "DEFER ENROLLMENT"
+text = "ACADEMIC KNOWLEDGE MAP"
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 11
 
-[node name="HSeparator" type="HSeparator" parent="Panel/MarginContainer/SubjectContainer/ButtonContainer" unique_id=294597814]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-
-[node name="ConfirmButton" type="Button" parent="Panel/MarginContainer/SubjectContainer/ButtonContainer" unique_id=1518116183]
+[node name="Rank" type="Label" parent="Column/Header/HeaderText"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
-theme = ExtResource("3_kqsy7")
-text = "ENROLL NOW"
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 12
 
-[connection signal="pressed" from="Panel/MarginContainer/SubjectContainer/ButtonContainer/CancelButton" to="." method="_on_cancel_button_pressed"]
-[connection signal="pressed" from="Panel/MarginContainer/SubjectContainer/ButtonContainer/ConfirmButton" to="." method="_on_confirm_button_pressed"]
+[node name="Status" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "LOCKED"
+theme_override_font_sizes/font_size = 12
+
+[node name="Divider" type="HSeparator" parent="Column"]
+layout_mode = 2
+
+[node name="InspectorScroll" type="ScrollContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Column/InspectorScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="OverviewTitle" type="Label" parent="Column/InspectorScroll/Content"]
+layout_mode = 2
+text = "OVERVIEW"
+theme_override_font_sizes/font_size = 12
+
+[node name="FieldTitle" type="Label" parent="Column/InspectorScroll/Content"]
+layout_mode = 2
+text = "Field of study"
+theme_override_font_sizes/font_size = 12
+
+[node name="Field" type="Label" parent="Column/InspectorScroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="FoundationTitle" type="Label" parent="Column/InspectorScroll/Content"]
+layout_mode = 2
+text = "Theoretical foundation"
+theme_override_font_sizes/font_size = 12
+
+[node name="Foundation" type="Label" parent="Column/InspectorScroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="NotesTitle" type="Label" parent="Column/InspectorScroll/Content"]
+layout_mode = 2
+text = "Caster's notes"
+theme_override_font_sizes/font_size = 12
+
+[node name="Notes" type="Label" parent="Column/InspectorScroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="SpellsTitle" type="Label" parent="Column/InspectorScroll/Content"]
+layout_mode = 2
+text = "SPELLS"
+theme_override_font_sizes/font_size = 12
+
+[node name="SpellList" type="VBoxContainer" parent="Column/InspectorScroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
+
+[node name="RequirementsTitle" type="Label" parent="Column/InspectorScroll/Content"]
+layout_mode = 2
+text = "REQUIREMENTS"
+theme_override_font_sizes/font_size = 12
+
+[node name="Prerequisites" type="Label" parent="Column/InspectorScroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Comprehension" type="Label" parent="Column/InspectorScroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="Cost" type="Label" parent="Column/InspectorScroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="FooterDivider" type="HSeparator" parent="Column"]
+layout_mode = 2
+
+[node name="Reason" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="EnrollButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 2
+text = "Enrollment unavailable"

@@ -1,5 +1,12 @@
 class_name QuestUI extends Control
 signal back_pressed
+
+@export var artwork: Texture2D
+const PAPER_INK := Color("4d2429")
+
+var _canvas: TextureRect
+var _page: PanelContainer
+var _back_button: Button
 var selected_contact: String = ""
 var _layout: VBoxContainer
 var _history: VBoxContainer
@@ -11,6 +18,7 @@ var contact_rows: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	theme = QuestWidgets.theme()
+	_canvas = SketchCanvas.mount(self, artwork)
 	QuestManager.quests_changed.connect(_schedule)
 	_refresh()
 func _schedule() -> void:
@@ -19,49 +27,65 @@ func _schedule() -> void:
 	_refresh.call_deferred()
 func _refresh() -> void:
 	_queued = false
-	for child in get_children(): remove_child(child); child.queue_free()
+	if is_instance_valid(_page):
+		_canvas.remove_child(_page)
+		_page.queue_free()
 	rendered_bubbles.clear()
 	quest_cards.clear()
 	contact_rows.clear()
-	var background := ColorRect.new()
-	background.color = Color("0f192a")
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + edge, 12)
-	add_child(margin)
+	if not QuestManager.conversations.contacts.has(selected_contact):
+		selected_contact = ""
+	_page = PanelContainer.new()
+	_page.rotation = 0.19
+	_page.add_theme_stylebox_override("panel", SketchCanvas.paper(Color("fff7f5")))
+	SketchCanvas.place(_canvas, _page, Rect2(673, 73, 815, 852))
 	_layout = VBoxContainer.new()
-	_layout.add_theme_constant_override("separation", 12)
-	margin.add_child(_layout)
+	_layout.add_theme_constant_override("separation", 14)
+	_page.add_child(_layout)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 10)
-	header.add_child(QuestWidgets.button("‹", _back))
 	if selected_contact.is_empty():
-		header.add_child(QuestWidgets.label("Quest messages", 24))
+		header.add_child(QuestWidgets.label(tr("Mission messages"), 36, PAPER_INK))
 	else:
 		var identity := NPCPresentation.for_conversation(QuestManager.conversations.contacts[selected_contact])
-		header.add_child(QuestWidgets.avatar(identity, 44))
-		header.add_child(QuestWidgets.label(identity.display_name, 20))
+		header.add_child(QuestWidgets.avatar(identity, 62))
+		header.add_child(QuestWidgets.label(identity.display_name, 32, PAPER_INK))
+	if not is_instance_valid(_back_button):
+		_back_button = QuestWidgets.button(tr("Back"), _back)
+		_back_button.add_theme_font_size_override("font_size", 28)
+		_back_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		SketchCanvas.place(_canvas, _back_button, Rect2(1643, 63, 226, 183))
 	_layout.add_child(header)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_layout.add_child(_scroll)
 	_history = VBoxContainer.new()
 	_history.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_history.add_theme_constant_override("separation", 12)
 	_scroll.add_child(_history)
-	if selected_contact.is_empty(): _show_contacts()
-	else: _show_history()
+	if selected_contact.is_empty():
+		_show_contacts()
+	else:
+		_show_history()
+	focus_entry()
+func focus_entry() -> void:
+	if not is_instance_valid(_back_button) or not _back_button.is_visible_in_tree():
+		return
+	_back_button.accessibility_name = tr("Return to contacts") if not selected_contact.is_empty() else tr("Close mission messages")
+	_back_button.grab_focus()
+
 func _show_contacts() -> void:
 	var contacts: Array = QuestManager.conversations.contacts.values()
 	contacts.sort_custom(func(a, b): return int(a.entries.back().sequence) > int(b.entries.back().sequence))
 	if contacts.is_empty():
-		_history.add_child(QuestWidgets.label("Your quest contacts will appear here after you speak with a quest giver.", 18, QuestWidgets.MUTED))
+		_history.add_child(QuestWidgets.label("Your quest contacts will appear here after you speak with a quest giver.", 25, PAPER_INK))
 	for contact in contacts:
 		var identity := NPCPresentation.for_conversation(contact)
 		var button := QuestWidgets.contact_preview(identity, contact, _contact_status(contact), _select.bind(contact.npc_id))
+		button.accessibility_name = tr("%s, %s") % [identity.display_name, _contact_status(contact)]
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		_history.add_child(button)
 		contact_rows[contact.npc_id] = button
 func _contact_status(contact: QuestConversation) -> String:

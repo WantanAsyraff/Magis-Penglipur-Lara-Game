@@ -1,4 +1,7 @@
 extends PhoneAppPage
+
+@export var artwork: Texture2D
+const PAPER_INK := Color("4d2429")
 @export var tracks: Array[AudioStream] = [preload("res://assets/audio/music/aku-skandal.mp3")]
 @export var track_titles: PackedStringArray = ["Skandal"]
 @export var track_artists: PackedStringArray = ["Hujan"]
@@ -28,7 +31,9 @@ class RecordArt extends Control:
 		draw_circle(center,radius*.3,Color("b4cfb3")); draw_circle(center,radius*.055,Color("1d3039"))
 		draw_line(center+Vector2.from_angle(angle)*radius*.36,center+Vector2.from_angle(angle)*radius*.85,Color("71918e"),2,true)
 func _ready() -> void:
-	build_page("Music","MAGIS / PERSONAL COLLECTION","A little soundtrack for the journey.")
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	theme = preload("res://assets/styles/inventory-theme.tres")
+	var canvas := SketchCanvas.mount(self, artwork)
 	var world := get_tree().current_scene
 	if world == null: world = self
 	audio = world.get_node_or_null("PhoneMusicPlayer") as AudioStreamPlayer
@@ -37,32 +42,94 @@ func _ready() -> void:
 	audio.finished.connect(_on_track_finished)
 	for i in tracks.size():
 		if tracks[i] != null and tracks[i] == audio.stream: current_index = i; break
-	var library_panel := card(); library_panel.custom_minimum_size.x = 285; page_body.add_child(library_panel)
-	var library_body := column(18); library_panel.add_child(library_body)
-	library_body.add_child(text("Your library",22)); library_body.add_child(text("%d track%s" % [tracks.size(),"" if tracks.size() == 1 else "s"],13,MUTED))
-	var scroll := ScrollContainer.new(); scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL; scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; scroll.follow_focus = true; library_body.add_child(scroll)
-	library = column(10); library.size_flags_horizontal = Control.SIZE_EXPAND_FILL; scroll.add_child(library)
+	var library_panel := _paper(canvas, Rect2(55, 200, 352, 803))
+	var library_body := column(12)
+	library_panel.add_child(library_body)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	library_body.add_child(scroll)
+	library = column(12)
+	library.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(library)
 	for i in tracks.size():
-		var song := action("%02d   %s\n       %s" % [i+1,_title(i),_artist(i)],_select.bind(i)); song.alignment = HORIZONTAL_ALIGNMENT_LEFT; song.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; song.toggle_mode = true; song.custom_minimum_size.y = 80; library.add_child(song)
-	if tracks.is_empty(): library.add_child(text("No tracks in your library.",14,MUTED))
-	var right := column(16); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; page_body.add_child(right)
-	var now := card(NAVY); now.size_flags_vertical = Control.SIZE_EXPAND_FILL; right.add_child(now)
-	var now_body := column(8); now.add_child(now_body)
-	state_label = text("READY TO PLAY",12,Color("b5d9ce")); now_body.add_child(state_label)
-	record = RecordArt.new(); record.custom_minimum_size.y = 160; record.size_flags_vertical = Control.SIZE_EXPAND_FILL; now_body.add_child(record)
-	title_label = text("",30,Color.WHITE); title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; title_label.max_lines_visible = 2; title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; now_body.add_child(title_label)
-	artist_label = text("",16,Color("c6d5d7")); artist_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; artist_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; artist_label.max_lines_visible = 2; now_body.add_child(artist_label)
-	var controls := card(); right.add_child(controls); var control_body := column(9); controls.add_child(control_body)
-	seek = HSlider.new(); seek.step = .1; seek.custom_minimum_size.y = 14; control_body.add_child(seek); seek.value_changed.connect(_seek)
-	var times := HBoxContainer.new(); control_body.add_child(times); elapsed_label = text("0:00",13,MUTED); elapsed_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL; times.add_child(elapsed_label); duration_label = text("0:00",13,MUTED); times.add_child(duration_label)
-	var transport := HBoxContainer.new(); transport.alignment = BoxContainer.ALIGNMENT_CENTER; transport.add_theme_constant_override("separation",12); control_body.add_child(transport)
-	previous_button = action("Previous",_change.bind(-1)); transport.add_child(previous_button)
-	play_button = action("Play",_toggle_play); play_button.custom_minimum_size.x = 130; transport.add_child(play_button)
-	next_button = action("Next",_change.bind(1)); transport.add_child(next_button)
-	var volume_row := HBoxContainer.new(); volume_row.add_theme_constant_override("separation",14); control_body.add_child(volume_row); volume_row.add_child(text("Volume",13,MUTED))
-	volume = HSlider.new(); volume.min_value = 0; volume.max_value = 1; volume.step = .01; volume.value = db_to_linear(audio.volume_db); volume.size_flags_horizontal = Control.SIZE_EXPAND_FILL; volume.custom_minimum_size.x = 140; volume_row.add_child(volume)
-	volume.value_changed.connect(func(value): audio.volume_db = linear_to_db(maxf(.0001,value)))
+		var song := action("%s\n%s" % [_title(i), _artist(i)], _select.bind(i))
+		song.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		song.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		song.toggle_mode = true
+		song.custom_minimum_size.y = 160
+		song.add_theme_font_size_override("font_size", 28)
+		song.disabled = tracks[i] == null
+		library.add_child(song)
+	if tracks.is_empty():
+		var empty := text(tr("No tracks in your library."), 28, PAPER_INK)
+		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		library.add_child(empty)
+
+	record = RecordArt.new()
+	_paper(canvas, Rect2(525, 38, 348, 352)).add_child(record)
+	var track_details := column(4)
+	_paper(canvas, Rect2(462, 389, 438, 156)).add_child(track_details)
+	state_label = text("", 20, PAPER_INK)
+	track_details.add_child(state_label)
+	title_label = text("", 32, PAPER_INK)
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_label.max_lines_visible = 2
+	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	track_details.add_child(title_label)
+	artist_label = text("", 24, PAPER_INK)
+	artist_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	track_details.add_child(artist_label)
+
+	close_button = _sketch_button(canvas, tr("Back"), Rect2(1688, 60, 178, 179), _on_back_button_pressed)
+	next_button = _sketch_button(canvas, tr("Next"), Rect2(1687, 448, 183, 122), _change.bind(1))
+	play_button = _sketch_button(canvas, tr("Play"), Rect2(1695, 593, 177, 133), _toggle_play)
+	previous_button = _sketch_button(canvas, tr("Previous"), Rect2(1702, 741, 164, 130), _change.bind(-1))
+
+	var controls := column(14)
+	_paper(canvas, Rect2(454, 574, 414, 197)).add_child(controls)
+	seek = HSlider.new()
+	seek.accessibility_name = tr("Playback position")
+	seek.step = .1
+	seek.custom_minimum_size.y = 30
+	controls.add_child(seek)
+	seek.value_changed.connect(_seek)
+	var times := HBoxContainer.new()
+	controls.add_child(times)
+	elapsed_label = text("0:00", 23, PAPER_INK)
+	elapsed_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	times.add_child(elapsed_label)
+	duration_label = text("0:00", 23, PAPER_INK)
+	times.add_child(duration_label)
+	var volume_row := HBoxContainer.new()
+	volume_row.add_theme_constant_override("separation", 14)
+	controls.add_child(volume_row)
+	volume_row.add_child(text(tr("Volume"), 23, PAPER_INK))
+	volume = HSlider.new()
+	volume.accessibility_name = tr("Volume")
+	volume.max_value = 1
+	volume.step = .01
+	volume.value = db_to_linear(audio.volume_db)
+	volume.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	volume_row.add_child(volume)
+	volume.value_changed.connect(func(value): audio.volume_db = linear_to_db(maxf(.0001, value)))
 	_refresh_track()
+	close_button.grab_focus()
+
+func _paper(canvas: Control, bounds: Rect2) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", SketchCanvas.paper(Color.WHITE))
+	SketchCanvas.place(canvas, panel, bounds)
+	return panel
+
+func _sketch_button(canvas: Control, caption: String, bounds: Rect2, callback: Callable) -> Button:
+	var button := action(caption, callback)
+	button.add_theme_font_size_override("font_size", 30)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	SketchCanvas.place(canvas, button, bounds)
+	return button
+
 func _title(index: int) -> String:
 	if index < track_titles.size() and not track_titles[index].is_empty(): return track_titles[index]
 	return tracks[index].resource_path.get_file().get_basename().replace("-"," ").capitalize() if tracks[index] else "Unavailable track"
@@ -114,7 +181,7 @@ func _process(_delta: float) -> void:
 	elapsed_label.text = _time(audio.get_playback_position() if audio.playing and not audio.stream_paused else seek.value)
 func _update_playback() -> void:
 	var playing := audio.playing and not audio.stream_paused
-	play_button.text = "Pause" if playing else "Play"
+	play_button.text = tr("Pause") if playing else tr("Play")
 	state_label.text = "NOW PLAYING" if playing else ("PAUSED" if audio.stream_paused else "READY TO PLAY")
 	record.playing = playing
 func _time(seconds: float) -> String:

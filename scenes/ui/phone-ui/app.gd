@@ -1,22 +1,10 @@
-class_name App extends Control
+class_name App extends Button
 signal app_pressed(app_scene: PackedScene)
-@export var icon: Texture2D
 @export var newApp: PackedScene
 @export var fullscreen: bool = false
-@onready var texture_rect = $TextureRect
 
-func _ready():
-	focus_mode = Control.FOCUS_ALL
-	if icon:
-		texture_rect.texture = icon
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	
-func _gui_input(event):
-	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			_on_clicked()
-	if event.is_action_pressed("ui_accept"):
-		_on_clicked()
+func _ready() -> void:
+	pressed.connect(_on_clicked)
 
 func _on_clicked():
 	if newApp == null:

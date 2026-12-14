@@ -247,13 +247,15 @@ func run() -> void:
 	canvas.add_child(app)
 	await frames()
 	check(app.contact_rows.size()==1,"Multiple quests from one stable NPC share a conversation")
+	var contact_button := app.contact_rows.bakau_field_researcher as Button
+	var contact_center := contact_button.get_global_transform_with_canvas() * (contact_button.size * 0.5)
 	var motion := InputEventMouseMotion.new()
-	motion.position = app.contact_rows.bakau_field_researcher.get_global_rect().get_center()
+	motion.position = contact_center
 	motion.global_position = motion.position
 	get_viewport().push_input(motion, true)
 	await frames()
 	var click := InputEventMouseButton.new()
-	click.position = app.contact_rows.bakau_field_researcher.get_global_rect().get_center()
+	click.position = contact_center
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
 	get_viewport().push_input(click, true)
@@ -290,7 +292,7 @@ func run() -> void:
 	var original_scene := get_tree().current_scene
 	phone._set_open(true,false)
 	phone._on_app_opened(load("res://scenes/ui/quest-ui/quest-ui.tscn"))
-	check(phone.current_app_node is QuestUI and get_tree().current_scene==original_scene,"Phone opens messages inline without scene transition")
+	check(phone.current_app_node is QuestUI and get_tree().current_scene==original_scene,"Phone expands messages over the current world without a scene transition")
 	phone.current_app_node._back()
 	check(phone.current_app_node==null,"Phone app Back restores app launcher")
 	phone.free()
@@ -361,7 +363,7 @@ func captures() -> void:
 	QuestOfferDialog.current.decide("decline")
 	await frames()
 	var sub := SubViewport.new()
-	sub.size = Vector2i(448,640)
+	sub.size = Vector2i(1280,720)
 	sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(sub)
 	var messages: QuestUI = load("res://scenes/ui/quest-ui/quest-ui.tscn").instantiate()

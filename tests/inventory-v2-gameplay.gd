@@ -56,6 +56,7 @@ func _ready() -> void:
 	tap(KEY_V); await frames()
 	check(is_instance_valid(InventoryOverlay.ui) and get_tree().paused,"Physical V opens the paused fullscreen overlay")
 	var ui: InventoryUI = InventoryOverlay.ui
+	if not ui.selectable: await ui.cape.animation_finished
 	check(ui.empty.visible,"Zero-item state renders with usable focus"); await shot("01-empty")
 	stock(); await frames(); ui.select_item("drop_001"); await shot("02-items")
 	var robe: ItemData = QuestManager.registry.items.equipment_student_lab_robe

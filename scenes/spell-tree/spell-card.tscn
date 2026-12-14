@@ -1,0 +1,126 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/spell-tree/spell-card.gd" id="1"]
+
+[node name="SpellCard" type="PanelContainer"]
+size_flags_horizontal = 3
+script = ExtResource("1")
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="Button" parent="Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+focus_mode = 2
+
+[node name="HeaderRow" type="HBoxContainer" parent="Body/Header"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SpellIcon" type="TextureRect" parent="Body/Header/HeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="IconFallback" type="Label" parent="Body/Header/HeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+text = "✧"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="TitleBlock" type="VBoxContainer" parent="Body/Header/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="SpellName" type="Label" parent="Body/Header/HeaderRow/TitleBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Spell"
+mouse_filter = 2
+
+[node name="Category" type="Label" parent="Body/Header/HeaderRow/TitleBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Category"
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="Arrow" type="Label" parent="Body/Header/HeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 0)
+layout_mode = 2
+text = "›"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="Details" type="Control" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_contents = true
+
+[node name="DetailContent" type="VBoxContainer" parent="Body/Details"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Flavour" type="Label" parent="Body/Details/DetailContent"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+text = "Description"
+
+[node name="Theory" type="Label" parent="Body/Details/DetailContent"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+text = "Theory"
+
+[node name="IncantationTitle" type="Label" parent="Body/Details/DetailContent"]
+layout_mode = 2
+text = "INCANTATION"
+theme_override_font_sizes/font_size = 11
+
+[node name="Incantation" type="Label" parent="Body/Details/DetailContent"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "↑  →"
+
+[node name="StatsTitle" type="Label" parent="Body/Details/DetailContent"]
+layout_mode = 2
+text = "CORE & EFFECTS"
+theme_override_font_sizes/font_size = 11
+
+[node name="Stats" type="VBoxContainer" parent="Body/Details/DetailContent"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ClassTitle" type="Label" parent="Body/Details/DetailContent"]
+layout_mode = 2
+text = "CLASSIFICATION"
+theme_override_font_sizes/font_size = 11
+
+[node name="Classification" type="VBoxContainer" parent="Body/Details/DetailContent"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3

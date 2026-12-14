@@ -23,18 +23,24 @@ signal cancelled
 # NODES
 # -------------------------
 @onready var floor_list: VBoxContainer = %FloorList
-@onready var title_label: Label = %TitleLabel
+@onready var title_label := get_node_or_null("%TitleLabel") as Label
 @onready var close_button: Button = %CloseButton
+@onready var hand: Sprite2D = %YanConceptArtElevatorHand
 
 # -------------------------
 # CONSTANTS
 # -------------------------
 const LOCK_ICON: String = "🔒"
+# Pixel coordinates of the index fingertip in the hand texture.
+const HAND_FINGERTIP := Vector2(1533, 552)
 
 # -------------------------
 # BOOTSTRAP
 # -------------------------
 func _ready() -> void:
+	hand.centered = false
+	hand.offset = -HAND_FINGERTIP
+	hand.global_position = hand.get_global_mouse_position()
 	if close_button:
 		close_button.pressed.connect(_on_cancelled)
 	if title_label:
@@ -44,6 +50,9 @@ func _ready() -> void:
 	set_process_unhandled_input(false)
 	await get_tree().process_frame
 	set_process_unhandled_input(true)
+
+func _process(_delta: float) -> void:
+	hand.global_position = hand.get_global_mouse_position()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):

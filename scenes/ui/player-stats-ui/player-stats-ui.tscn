@@ -1,6 +1,13 @@
 [gd_scene format=3 uid="uid://dmjknvld3tlat"]
-[ext_resource type="Script" path="res://scenes/ui/player-stats-ui/player-stats-ui.gd" id="1"]
-[node name="ProfileUI" type="Control"]
+
+[ext_resource type="Script" uid="uid://x6hg2k72em5e" path="res://scenes/ui/player-stats-ui/player-stats-ui.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://barfsiqs61j5a" path="res://assets/ui/sketches-bg/Yan-Profile-ui.png" id="2_648wt"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_qxxg7"]
+font_size = 32
+font_color = Color(0, 0, 0, 1)
+
+[node name="ProfileUI" type="Control" unique_id=1157627128]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -8,3 +15,109 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+
+[node name="Layout" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="YanProfileUi" type="Sprite2D" parent="Layout" unique_id=1964982053]
+position = Vector2(960, 539)
+texture = ExtResource("2_648wt")
+
+[node name="StatsBoxContainer" type="BoxContainer" parent="Layout" unique_id=1398254773]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.30200002
+anchor_top = 0.272
+anchor_right = 0.573
+anchor_bottom = 0.82000005
+offset_left = 0.15997314
+offset_top = -23.76001
+offset_right = -0.16003418
+offset_bottom = -19.600037
+
+[node name="Inset" type="MarginContainer" parent="Layout/StatsBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 72
+theme_override_constants/margin_bottom = 12
+
+[node name="Sections" type="VBoxContainer" parent="Layout/StatsBoxContainer/Inset"]
+layout_mode = 2
+theme_override_constants/separation = 76
+
+[node name="StatsScroll" type="ScrollContainer" parent="Layout/StatsBoxContainer/Inset/Sections"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+accessibility_name = "Stats"
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="SpellScroll" type="ScrollContainer" parent="Layout/StatsBoxContainer/Inset/Sections"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="SpellIcons" type="HFlowContainer" parent="Layout/StatsBoxContainer/Inset/Sections/SpellScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="ProgressionBoxContainer" type="BoxContainer" parent="Layout" unique_id=2052439815]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.30200002
+anchor_top = 0.272
+anchor_right = 0.573
+anchor_bottom = 0.82000005
+offset_left = 580.16
+offset_top = -23.76001
+offset_right = 566.83997
+offset_bottom = -19.600037
+
+[node name="Inset" type="MarginContainer" parent="Layout/ProgressionBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_top = 72
+theme_override_constants/margin_bottom = 12
+
+[node name="ProgressionScroll" type="ScrollContainer" parent="Layout/ProgressionBoxContainer/Inset"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
+accessibility_name = "Progression"
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Button" type="Button" parent="Layout" unique_id=1135953203]
+layout_mode = 0
+offset_left = 1601.0
+offset_top = 79.0
+offset_right = 1851.0
+offset_bottom = 270.0
+flat = true
+tooltip_text = "Back"
+accessibility_name = "Back"
+
+[node name="Label" type="Label" parent="Layout" unique_id=2040817564]
+layout_mode = 0
+offset_left = 607.0
+offset_top = 141.0
+offset_right = 1080.0
+offset_bottom = 186.0
+mouse_filter = 1
+text_overrun_behavior = 3
+text = "YAN"
+label_settings = SubResource("LabelSettings_qxxg7")

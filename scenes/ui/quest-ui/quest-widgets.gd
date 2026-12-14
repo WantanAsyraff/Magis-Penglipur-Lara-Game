@@ -89,8 +89,8 @@ static func bubble(entry: Dictionary) -> HBoxContainer:
 	panel.add_theme_stylebox_override("panel", style(Color("295449") if is_player else Color("223348") if entry.sender_type == "npc" else Color("172337")))
 	var column := VBoxContainer.new()
 	panel.add_child(column)
-	column.add_child(label(entry.message_text))
-	column.add_child(label("%s · #%d" % [entry.sender_type.capitalize(), entry.sequence], 12, MUTED))
+	column.add_child(label(entry.message_text, 23))
+	column.add_child(label("%s · #%d" % [entry.sender_type.capitalize(), entry.sequence], 16, MUTED))
 	if is_player: row.add_child(spacer)
 	row.add_child(panel)
 	if not is_player: row.add_child(spacer)
@@ -106,18 +106,18 @@ static func contact_preview(identity: NPCPresentation, contact: QuestConversatio
 	var result := button("", action)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	row.add_child(avatar(identity))
+	row.add_child(avatar(identity, 76))
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var last: Dictionary = contact.entries.back()
-	var name := label(identity.display_name + ("  ●" if contact.unread() else ""), 19)
+	var name := label(identity.display_name + ("  ●" if contact.unread() else ""), 27)
 	name.max_lines_visible = 2
 	column.add_child(name)
-	var preview := label(last.message_text.left(80), 15, MUTED)
+	var preview := label(last.message_text.left(80), 21, MUTED)
 	preview.max_lines_visible = 2
 	preview.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	column.add_child(preview)
-	column.add_child(label(status + "  ·  #" + str(last.sequence), 13, Color("8ecfba")))
+	column.add_child(label(status + "  ·  #" + str(last.sequence), 18, Color("8ecfba")))
 	row.add_child(column)
 	var margin := MarginContainer.new()
 	for edge in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + edge, 12)

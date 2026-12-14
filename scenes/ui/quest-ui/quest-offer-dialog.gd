@@ -1,6 +1,10 @@
 class_name QuestOfferDialog extends Control
 signal closed(decision: String)
 static var current: QuestOfferDialog
+
+@export var artwork: Texture2D
+const PAPER_INK := Color("4d2429")
+const PAPER_MUTED := Color("745058")
 var token: String = ""
 var instance: QuestInstance
 var identity: NPCPresentation
@@ -8,7 +12,6 @@ var source: Node
 var dialogic: DialogicComponent
 var accept_button: Button
 var decline_button: Button
-var _card: PanelContainer
 var body: VBoxContainer
 var _decision: String = "dismiss"
 var _resolved := false
@@ -42,54 +45,44 @@ func _ready() -> void:
 	_scene = get_tree().current_scene
 	theme = QuestWidgets.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var background := ColorRect.new()
-	background.color = Color(0.02, .04, .08, .94)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	_card = PanelContainer.new()
-	var card_style := QuestWidgets.style(Color("111d30"), 16)
-	card_style.border_color = Color("596a83")
-	card_style.set_border_width_all(2)
-	_card.add_theme_stylebox_override("panel", card_style)
-	add_child(_card)
-	var margin := MarginContainer.new()
-	for edge in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + edge, 24)
-	_card.add_child(margin)
+	var canvas := SketchCanvas.mount(self, artwork)
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 16)
-	margin.add_child(layout)
+	layout.add_theme_constant_override("separation", 22)
+	SketchCanvas.place(canvas, layout, Rect2(128, 101, 1075, 785))
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 20)
-	header.add_child(QuestWidgets.avatar(identity, 80))
 	var heading := VBoxContainer.new()
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(QuestWidgets.label(identity.display_name, 26))
-	heading.add_child(QuestWidgets.label(String(instance.quest_data.region_id).capitalize() + " • " + QuestData.QuestType.keys()[instance.quest_data.type].capitalize(), 16, QuestWidgets.MUTED))
+	heading.add_child(QuestWidgets.label(identity.display_name, 46, PAPER_INK))
+	heading.add_child(QuestWidgets.label(String(instance.quest_data.region_id).capitalize() + " • " + QuestData.QuestType.keys()[instance.quest_data.type].capitalize(), 24, PAPER_MUTED))
 	header.add_child(heading)
-	header.add_child(QuestWidgets.button("Close", func(): decide("dismiss")))
+	header.add_child(QuestWidgets.avatar(identity, 130))
+	var close_button := QuestWidgets.button(tr("Close"), func(): decide("dismiss"))
+	close_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	header.add_child(close_button)
 	layout.add_child(header)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	layout.add_child(scroll)
 	body = VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 20)
 	scroll.add_child(body)
-	body.add_child(QuestWidgets.label(instance.quest_data.title, 30))
-	body.add_child(QuestWidgets.label(identity.offer_dialogue if not identity.offer_dialogue.is_empty() else instance.quest_data.dialogue_offer, 21, Color("b9d8eb")))
-	body.add_child(QuestWidgets.label(instance.quest_data.description))
+	body.add_child(QuestWidgets.label(instance.quest_data.title, 38, PAPER_INK))
+	body.add_child(QuestWidgets.label(identity.offer_dialogue if not identity.offer_dialogue.is_empty() else instance.quest_data.dialogue_offer, 27, PAPER_INK))
+	body.add_child(QuestWidgets.label(instance.quest_data.description, 24, PAPER_MUTED))
 	body.add_child(QuestWidgets.card(instance.quest_data, instance))
-	if not instance.quest_data.prerequisite_quest_ids.is_empty(): body.add_child(QuestWidgets.label("Prerequisites: " + ", ".join(instance.quest_data.prerequisite_quest_ids), 15))
-	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 16)
-	decline_button = QuestWidgets.button("DECLINE", func(): decide("decline"))
-	accept_button = QuestWidgets.button("ACCEPT QUEST", func(): decide("accept"))
+	if not instance.quest_data.prerequisite_quest_ids.is_empty(): body.add_child(QuestWidgets.label("Prerequisites: " + ", ".join(instance.quest_data.prerequisite_quest_ids), 20, PAPER_MUTED))
+	decline_button = QuestWidgets.button(tr("Decline"), func(): decide("decline"))
+	accept_button = QuestWidgets.button(tr("Accept quest"), func(): decide("accept"))
 	accept_button.add_theme_stylebox_override("normal", QuestWidgets.style(Color("286253")))
-	for button in [decline_button, accept_button]: button.size_flags_horizontal = Control.SIZE_EXPAND_FILL; footer.add_child(button)
-	layout.add_child(footer)
-	resized.connect(_fit)
-	_fit.call_deferred()
+	for button in [decline_button, accept_button]:
+		button.add_theme_font_size_override("font_size", 32)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	SketchCanvas.place(canvas, decline_button, Rect2(130, 910, 354, 128))
+	SketchCanvas.place(canvas, accept_button, Rect2(732, 904, 414, 138))
 	decline_button.grab_focus()
 	if is_instance_valid(source): source.tree_exiting.connect(func(): decide("dismiss"), CONNECT_ONE_SHOT)
 func decide(decision: String) -> void:
@@ -138,8 +131,3 @@ func _exit_tree() -> void:
 	if not _resolved: QuestManager.decide_offer(token, "dismiss")
 	if current == self: current = null
 	Player_Global_Data.p_moveable = _previous_movement
-
-func _fit() -> void:
-	if not is_instance_valid(_card): return
-	_card.size = Vector2(minf(size.x - 32, 920), minf(size.y - 32, 820))
-	_card.position = (size - _card.size)/2

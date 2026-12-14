@@ -9,6 +9,16 @@ func check(condition: bool, message: String) -> void:
 	print(("PASS " if condition else "FAIL ") + message)
 func spell(file: String) -> SpellData:
 	return load("res://data/magis/spells/" + file + ".tres")
+func click_at(control: Control, local_point: Vector2) -> void:
+	var point := control.get_global_transform_with_canvas() * local_point
+	for pressed in [true, false]:
+		var mouse := InputEventMouseButton.new()
+		mouse.button_index = MOUSE_BUTTON_LEFT
+		mouse.pressed = pressed
+		mouse.position = point
+		mouse.global_position = point
+		get_viewport().push_input(mouse, true)
+
 func _ready() -> void:
 	await get_tree().process_frame
 	await run()
@@ -23,6 +33,7 @@ func run() -> void:
 	var menu: SpellArchivesMenu = load("res://scenes/ui/spell-equipment/spell-archives-menu.tscn").instantiate()
 	add_child(menu)
 	check(menu.get_node("%SpellNameLabel").text == "No learned spells", "Empty collection has a clear state")
+	check(menu.professor.disabled and not menu.dialogue.visible, "An empty archive has no theory dialogue")
 	for resource in Spell_Library.all_spells.values():
 		Player_Global_Data.add_spell(resource)
 	await get_tree().process_frame
@@ -72,10 +83,40 @@ func run() -> void:
 	menu.size = Vector2(800, 600)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var details := menu.get_node("Margin/Layout/Columns/DetailScroll") as ScrollContainer
-	var content := details.get_child(0) as Control
-	check(content.size.x <= details.size.x and details.size.x > 0, "Details fit the available width at 800 pixels")
-	check(content.size.y > details.size.y and details.get_v_scroll_bar().max_value > details.size.y, "Long spell information remains vertically scrollable")
+	var selected := Player_Global_Data.selected_spell
+	var professor := menu.professor
+	var face := Vector2(405, 245)
+	click_at(professor, Vector2(50, 40))
+	check(not menu.dialogue.visible, "Transparent paper outside the professor does not open dialogue")
+	click_at(professor, face)
+	check(menu.dialogue.visible and menu.get_node("%SpellTheoryLabel").text == selected.theory_desc, "Clicking Emanual opens the selected spell’s theory")
+	if not menu.dialogue.visible:
+		return
+	check(menu.dialogue.get_global_rect().position.y > (professor.get_global_transform_with_canvas() * face).y, "Dialogue opens below Emanual’s face")
+	var resting_y := menu.resting_y
+	menu.bounce.pause()
+	menu.bounce.custom_step(0.08)
+	check(professor.position.y < resting_y, "Emanual hops upward on click")
+	click_at(professor, face)
+	await get_tree().create_timer(0.45).timeout
+	check(is_equal_approx(professor.position.y, resting_y), "Repeated clicks return Emanual to his original position")
+	var close := menu.dialogue.get_node("Speech/Header/Dismiss") as Button
+	click_at(close, close.size * 0.5)
+	check(not menu.dialogue.visible, "Close dismisses the explanation")
+	click_at(professor, face)
+	var long_spell := bloom.duplicate() as SpellData
+	long_spell.theory_desc = "An extended theory note. ".repeat(175)
+	menu._on_spell_selected(long_spell)
+	check(not menu.dialogue.visible, "Changing spells dismisses the previous explanation")
+	click_at(professor, face)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var scroll := menu.get_node("%TheoryScroll") as ScrollContainer
+	var theory := menu.get_node("%SpellTheoryLabel") as Label
+	check(theory.size.x <= scroll.size.x and scroll.size.x > 0 and scroll.get_v_scroll_bar().max_value > scroll.size.y, "Long theories wrap and scroll at 800 pixels")
+	long_spell.theory_desc = ""
+	menu._on_spell_selected(long_spell)
+	check(not theory.text.strip_edges().is_empty(), "A spell without a theory has a readable fallback")
 	menu.queue_free()
 	await get_tree().process_frame
 	Player_Global_Data.learned_spells = saved_spells

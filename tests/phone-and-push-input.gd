@@ -13,6 +13,14 @@ func tap(code: int) -> void:
 	var event := InputEventKey.new(); event.keycode = code; event.physical_keycode = code; event.pressed = true
 	get_viewport().push_input(event,true)
 	event = event.duplicate(); event.pressed = false; get_viewport().push_input(event,true)
+func click_at(point: Vector2) -> void:
+	for down in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.position = point
+		click.global_position = point
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		get_viewport().push_input(click, true)
 func tap_action(action: String) -> void:
 	for binding in InputMap.action_get_events(action):
 		if binding is InputEventKey:
@@ -156,18 +164,32 @@ func actual_overworld() -> void:
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://docs/previews/phone-overworld-closed.png")
+	var initial_mouse := Input.mouse_mode
+	var native_window := DisplayServer.get_name() != "headless"
+	if native_window: Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	tap(KEY_F); await get_tree().create_timer(.4).timeout
 	check(phone.phone_selected and phone.is_visible_in_tree(),"Physical F opens the phone in the actual FLAC overworld")
 	check(get_viewport().get_visible_rect().encloses(phone.screen.get_global_rect()),"Actual overworld phone is fully onscreen")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://docs/previews/phone-overworld-open.png")
+	if native_window:
+		check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Opening the phone releases the pointer for app clicks")
+	var first: App = phone.app_list.get_node("E-Hailing")
+	check(not get_tree().paused and first.has_focus(), "Phone home stays live and immediately focuses an app")
+	tap(KEY_ENTER); await settle()
+	check(is_instance_valid(phone.current_app_node), "Enter opens the focused home-screen app")
+	if is_instance_valid(phone.current_app_node):
+		var back: Button = (phone.current_app_node as NavigationApp).back_button
+		click_at(back.get_global_rect().get_center()); await settle()
+		check(phone.phone_selected and phone.current_app_node == null, "Clicking Back returns to the home screen")
 	tap(KEY_F); await settle()
 	check(not phone.phone_selected and phone.launcher.visible,"F closes the phone back to its resting preview")
+	if native_window:
+		check(Input.mouse_mode == Input.MOUSE_MODE_HIDDEN, "Closing the phone restores the gameplay pointer mode")
+		Input.mouse_mode = initial_mouse
 	var at: Vector2 = phone.launcher.get_global_rect().intersection(get_viewport().get_visible_rect()).get_center()
-	for down in [true,false]:
-		var click := InputEventMouseButton.new(); click.position = at; click.global_position = at; click.button_index = MOUSE_BUTTON_LEFT; click.pressed = down
-		get_viewport().push_input(click,true)
+	click_at(at)
 	await settle()
 	check(phone.phone_selected,"Clicking the resting phone preview opens the phone")
 
@@ -178,16 +200,17 @@ func actual_overworld() -> void:
 	var scene_before := get_tree().current_scene
 	var world_before := Player_Manager.get_local_player().global_position
 	at = crate.get_global_rect().get_center()
-	for down in [true,false]:
-		var click := InputEventMouseButton.new(); click.position = at; click.global_position = at; click.button_index = MOUSE_BUTTON_LEFT; click.pressed = down
-		get_viewport().push_input(click,true)
+	click_at(at)
 	await get_tree().create_timer(.35).timeout
 	var overlay := get_node_or_null("/root/InventoryOverlay")
 	check(overlay != null and is_instance_valid(overlay.ui) and overlay.ui.visible,"Clicking the actual crate icon opens Inventory V2")
 	check(get_tree().paused and get_tree().current_scene == scene_before and Player_Manager.get_local_player().global_position == world_before,"Crate inventory pauses the same overworld and player in place")
+	if overlay != null and is_instance_valid(overlay.ui) and not overlay.ui.selectable:
+		await overlay.ui.cape.animation_finished
 	if DisplayServer.get_name() != "headless" and overlay != null and is_instance_valid(overlay.ui):
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://docs/previews/phone-crate-inventory.png")
-	if overlay: overlay.close()
+	if overlay != null and is_instance_valid(overlay.ui):
+		click_at(overlay.ui.back_button.get_global_rect().get_center())
 	await settle()
 	check(not get_tree().paused and not phone.phone_selected,"Closing inventory resumes gameplay with the phone at rest")
